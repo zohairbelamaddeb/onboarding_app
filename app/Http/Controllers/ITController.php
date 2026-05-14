@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\WorkflowStep;
 use App\Services\OnboardingService;
 use App\Mail\CredentialsEmail;
 use Illuminate\Http\Request;
@@ -17,124 +16,110 @@ class ITController extends Controller
 {
     public function __construct(private readonly OnboardingService $onboarding) {}
 
-    // ── Assets ───────────────────────────────────────────────────
-    public function assets(): Response
-    {
-        return Inertia::render('IT/Assets');
-    }
-
-    // ── Settings ─────────────────────────────────────────────────
-    public function settings(): Response
-    {
-        return Inertia::render('IT/Settings');
-    }
-
-    // ── Dashboard : KPIs only ───────────────────────────────────────
+    // ── Dashboard IT (KPIs simples)
     public function index(): Response
     {
         $pending = User::where('role', 'employee')
-            ->whereHas('workflowSteps', fn ($q) =>
-                $q->where('step_number', 3)->where('status', 'pending')
-            )->count();
-
-        $completedThisMonth = \App\Models\WorkflowStep::where('step_number', 3)
-            ->where('status', 'completed')
-            ->whereMonth('updated_at', now()->month)
+            ->whereHas('workflowSteps', function ($q) {
+                $q->where('step_number', 3)
+                  ->where('status', 'pending');
+            })
             ->count();
 
         return Inertia::render('IT/Dashboard', [
             'stats' => [
-                'pending'              => $pending,
-                'completed_this_month' => $completedThisMonth,
+                'pending' => $pending,
             ],
         ]);
     }
 
-    // ── Tasks : pending employees list ─────────────────────────────
+    // ── Liste des tâches IT
     public function tasks(): Response
     {
-        $employees = User::query()
-            ->where('role', 'employee')
-            ->whereHas('workflowSteps', fn ($q) =>
-                $q->where('step_number', 3)->where('status', 'pending')
-            )
-            ->with(['department'])
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(fn (User $u) => [
-                'id'              => $u->id,
-                'name'            => $u->name,
-                'personal_email'  => $u->personal_email,
-                'department'      => $u->department?->name ?? '—',
-                'employment_type' => $u->employment_type,
-                'start_date'      => $u->start_date?->format('d/m/Y'),
-            ]);
+        $employees = User::where('role', 'employee')
+            ->with('department')
+            ->whereHas('workflowSteps', function ($q) {
+                $q->where('step_number', 3)
+                  ->where('status', 'pending');
+            })
+            ->latest()
+            ->get();
 
         return Inertia::render('IT/Tasks', [
             'employees' => $employees,
         ]);
     }
 
-    // ── Show IT configuration form ─────────────────────────────────
+    public function assets(): Response
+    {
+        return Inertia::render('IT/Assets');
+    }
+
+    public function settings(): Response
+    {
+        return Inertia::render('IT/Settings');
+    }
+
+    // ── Formulaire de configuration IT
     public function configure(User $employee): Response
     {
         abort_if($employee->role !== 'employee', 404);
 
-        $step3 = $employee->workflowSteps()->where('step_number', 3)->first();
-        abort_if(!$step3 || $step3->status === 'completed', 422, 'Cette étape a déjà été configurée.');
+        $step3 = $employee->workflowSteps()
+            ->where('step_number', 3)
+            ->first();
 
-        // Pre-generate a suggestion for the professional email
+        abort_if(!$step3 || $step3->status === 'completed', 422);
+
         $suggestedEmail = Str::slug($employee->name, '.') . '@company.com';
 
         return Inertia::render('IT/ConfigureEmployee', [
-            'employee'       => [
-                'id'             => $employee->id,
-                'name'           => $employee->name,
-                'personal_email' => $employee->personal_email,
-                'department'     => $employee->department?->name ?? '—',
-            ],
+            'employee' => $employee->load('department'),
             'suggestedEmail' => $suggestedEmail,
-            'it_equipment'   => $employee->it_equipment ?? [],
         ]);
     }
 
-    // ── Save IT configuration + trigger step 3 & 4 ────────────────
+    // ── Sauvegarde configuration IT
     public function saveConfiguration(Request $request, User $employee)
     {
         abort_if($employee->role !== 'employee', 404);
 
-        $validated = $request->validate([
+        $data = $request->validate([
             'professional_email' => 'required|email|unique:users,email,' . $employee->id,
-            'pc_type'            => 'nullable|string|max:100',
-            'pc_name'            => 'nullable|string|max:100',
-            'pc_username'        => 'nullable|string|max:100',
-            'pc_password'        => 'nullable|string|max:100',
+            'pc_type' => 'nullable|string',
+            'pc_name' => 'nullable|string',
+            'pc_username' => 'nullable|string',
+            'pc_password' => 'nullable|string',
         ]);
 
-        // Generate a plain-text password before hashing
+        // Mot de passe généré pour l’employé
         $plainPassword = Str::lower(Str::slug($employee->name)) . rand(100, 999);
 
+        // Mise à jour utilisateur
         $employee->update([
-            'email'        => $validated['professional_email'],
-            'password'     => Hash::make($plainPassword),
+            'email' => $data['professional_email'],
+            'password' => Hash::make($plainPassword),
             'it_equipment' => [
-                'pc_type'     => $validated['pc_type'] ?? null,
-                'pc_name'     => $validated['pc_name'] ?? null,
-                'pc_username' => $validated['pc_username'] ?? null,
-                'pc_password' => $validated['pc_password'] ?? null,
+                'pc_type' => $data['pc_type'] ?? null,
+                'pc_name' => $data['pc_name'] ?? null,
+                'pc_username' => $data['pc_username'] ?? null,
+                'pc_password' => $data['pc_password'] ?? null,
             ],
         ]);
 
-        // Mark step 3 as completed
-        $step3 = $employee->workflowSteps()->where('step_number', 3)->first();
-        $step3->update(['status' => 'completed']);
+        // Étape IT complétée
+        $employee->workflowSteps()
+            ->where('step_number', 3)
+            ->update(['status' => 'completed']);
 
-        // Auto-complete step 4: send credentials email
-        $employee->refresh(); // reload with new email & equipment
-        Mail::to($employee->personal_email)->send(new CredentialsEmail($employee, $plainPassword));
+        // Envoi email credentials
+        Mail::to($employee->personal_email)
+            ->send(new CredentialsEmail($employee, $plainPassword));
+
+        // Étape suivante automatique
         $this->onboarding->autoCompleteStep($employee, 4);
 
         return redirect()->route('it.dashboard')
-            ->with('success', "Configuration IT de {$employee->name} sauvegardée. Email de credentials envoyé.");
+            ->with('success', 'Configuration IT enregistrée avec succès.');
     }
 }

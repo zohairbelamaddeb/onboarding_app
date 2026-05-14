@@ -118,7 +118,7 @@ export default function EmployeeOnboarding({ employee, steps }) {
                 </Link>
                 <div className="text-right">
                     <h1 className="text-base font-bold text-slate-800 tracking-tight">{employee.name}</h1>
-                    <p className="text-[10px] font-semibold text-slate-400">{employee.department} · Full Time</p>
+                    <p className="text-[10px] font-semibold text-slate-400">{typeof employee.department === 'object' ? employee.department?.name : employee.department || 'Sans département'} · Full Time</p>
                 </div>
             </div>
 

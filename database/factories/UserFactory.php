@@ -25,8 +25,8 @@ class UserFactory extends Factory
             'password'         => null,  // Set by IT at step 3
             'role'             => 'employee',
             'employment_type'  => fake()->randomElement(['cdi', 'cdd', 'stagiaire']),
-            'department'       => fake()->randomElement(['Développement', 'Marketing', 'Finance', 'RH', 'Commercial']),
-            'start_date'       => fake()->dateTimeBetween('now', '+1 month')->format('Y-m-d'),
+            'department_id'    => \App\Models\Department::inRandomOrder()->first()?->id ?? 1,
+            'start_date'       => fake()->dateTimeBetween('-1 month', '+1 month')->format('Y-m-d'),
             'remember_token'   => Str::random(10),
         ];
     }

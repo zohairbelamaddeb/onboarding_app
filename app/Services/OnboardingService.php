@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Mail;
 
 class OnboardingService
 {
-    // ── Step definitions ───────────────────────────────────────────────────────
+    // ── Définitions des étapes ──────────────────────────────────────────────────
 
     public const STEPS = [
         1 => ['title' => 'Création du Profil',          'handled_by_role' => 'rh'],
@@ -23,10 +23,10 @@ class OnboardingService
         7 => ['title' => 'Clôture de l\'Onboarding',    'handled_by_role' => 'rh'],
     ];
 
-    // ── Public API ─────────────────────────────────────────────────────────────
+    // ── API Publique ────────────────────────────────────────────────────────────
 
     /**
-     * Create the 7 workflow steps for a newly created employee.
+     * Créer les 7 étapes du workflow pour un employé nouvellement créé.
      */
     public function createWorkflowSteps(User $employee): void
     {
@@ -43,8 +43,8 @@ class OnboardingService
     }
 
     /**
-     * Assign trainings to the employee based on their employment_type.
-     * Assigns 'all' trainings + trainings matching employment_type.
+     * Assigner les formations à l'employé en fonction de son type de contrat.
+     * Assigne les formations 'all' + les formations correspondant à employment_type.
      */
     public function assignTrainings(User $employee): void
     {
@@ -60,8 +60,8 @@ class OnboardingService
     }
 
     /**
-     * Automatically complete a step and trigger any side-effects.
-     * Called for system-automated steps (2, 4, 7).
+     * Compléter automatiquement une étape et déclencher ses effets secondaires.
+     * Appelé pour les étapes automatisées par le système (2, 4, 7).
      */
     public function autoCompleteStep(User $employee, int $stepNumber): void
     {
@@ -76,8 +76,8 @@ class OnboardingService
     }
 
     /**
-     * After each training is completed, check if all trainings are done.
-     * If so, auto-complete step 5.
+     * Après chaque formation terminée, vérifier si toutes les formations sont complétées.
+     * Si c'est le cas, compléter automatiquement l'étape 5.
      */
     public function checkAndCompleteTrainingsStep(User $employee): void
     {
@@ -92,27 +92,27 @@ class OnboardingService
         }
     }
 
-    // ── Side effects after manual HR/IT validation ─────────────────────────────
+    // ── Effets secondaires après validation manuelle RH/IT ────────────────────
 
     /**
-     * Trigger side effects when step N is manually validated by HR or IT.
-     * Called from HRController::validateStep() and ITController::saveConfiguration().
+     * Déclencher les effets secondaires lorsqu'une étape N est validée manuellement par les RH ou l'IT.
+     * Appelé depuis HRController::validateStep() et ITController::saveConfiguration().
      */
     public function onStepManuallyValidated(User $employee, int $stepNumber): void
     {
-        // After step 1 validated → auto steps 2 (welcome email)
+        // Après validation de l'étape 1 → auto étape 2 (email de bienvenue)
         if ($stepNumber === 1) {
             $this->autoCompleteStep($employee, 2);
         }
 
-        // After step 3 validated → auto step 4 (credentials email) — handled directly in ITController
-        // After step 6 validated → auto step 7 (onboarding completed email)
+        // Après validation de l'étape 3 → auto étape 4 (email d'accès) — géré directement dans ITController
+        // Après validation de l'étape 6 → auto étape 7 (email d'onboarding terminé)
         if ($stepNumber === 6) {
             $this->autoCompleteStep($employee, 7);
         }
     }
 
-    // ── Private helpers ────────────────────────────────────────────────────────
+    // ── Fonctions privées ──────────────────────────────────────────────────────
 
     private function runStepSideEffects(User $employee, int $stepNumber): void
     {

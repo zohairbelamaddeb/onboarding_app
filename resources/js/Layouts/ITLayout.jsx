@@ -64,9 +64,11 @@ export default function ITLayout({ children }) {
 
             </aside>
 
-            <main className="ml-[260px] flex-1">
-                <Navbar />
-                <div className="pt-2 px-8 pb-8">
+            <main className="ml-[260px] flex-1 overflow-y-auto custom-scrollbar relative">
+                <div className="sticky top-0 z-10 bg-[#f8fafc]/90 backdrop-blur-md">
+                    <Navbar />
+                </div>
+                <div className="pt-2 px-8 pb-8 relative z-0">
                     {children}
                 </div>
             </main>

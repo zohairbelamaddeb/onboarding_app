@@ -68,5 +68,39 @@ class DatabaseSeeder extends Seeder
         foreach ($trainings as $data) {
             Training::create($data);
         }
+
+        // ── Génération de plusieurs utilisateurs RH ─────────────────────────
+        User::factory(3)->create([
+            'role' => 'rh',
+            'department_id' => $rhDept->id,
+            'email' => fn () => fake()->unique()->safeEmail(),
+            'password' => Hash::make('password'),
+        ]);
+
+        // ── Génération de plusieurs utilisateurs IT ─────────────────────────
+        User::factory(3)->create([
+            'role' => 'it',
+            'department_id' => $itDept->id,
+            'email' => fn () => fake()->unique()->safeEmail(),
+            'password' => Hash::make('password'),
+        ]);
+
+        // ── Génération de beaucoup d'employés (Onboarding) ────────────────
+        $employees = User::factory(50)->create();
+
+        $onboardingService = app(\App\Services\OnboardingService::class);
+
+        foreach ($employees as $employee) {
+            $onboardingService->createWorkflowSteps($employee);
+            $onboardingService->assignTrainings($employee);
+
+            // Optionnel : Randomiser quelques statuts de workflow
+            $steps = $employee->workflowSteps()->get();
+            $randomCompletedSteps = rand(0, 4); // Complète entre 0 et 4 étapes
+            
+            foreach ($steps->take($randomCompletedSteps) as $step) {
+                $step->update(['status' => 'completed']);
+            }
+        }
     }
 }
