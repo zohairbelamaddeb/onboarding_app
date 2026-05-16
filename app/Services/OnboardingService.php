@@ -71,8 +71,8 @@ class OnboardingService
 
         if (!$step || $step->status === 'completed') return;
 
-        $step->update(['status' => 'completed']);
         $this->runStepSideEffects($employee, $stepNumber);
+        $step->update(['status' => 'completed']);
     }
 
     /**
@@ -125,13 +125,13 @@ class OnboardingService
 
     private function sendWelcomeEmail(User $employee): void
     {
-        Mail::to($employee->personal_email)->queue(new WelcomeEmail($employee));
+        Mail::to($employee->personal_email)->send(new WelcomeEmail($employee));
     }
 
     private function sendOnboardingCompletedEmail(User $employee): void
     {
         $emailTo = $employee->email ?? $employee->personal_email;
-        Mail::to($emailTo)->queue(new OnboardingCompletedEmail($employee));
+        Mail::to($emailTo)->send(new OnboardingCompletedEmail($employee));
     }
 
     private function getStepDescription(int $number): string

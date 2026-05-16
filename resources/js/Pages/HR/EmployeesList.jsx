@@ -33,10 +33,10 @@ export default function EmployeesList({ employees, filters }) {
             <div className="mx-auto max-w-7xl px-8 py-10">
                 <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-[28px] font-black text-slate-900 tracking-tight">
+                        <h1 className="text-[28px] font-black text-black tracking-tight">
                             Liste des Employés
                         </h1>
-                        <p className="mt-1.5 text-[15px] font-medium text-slate-500">
+                        <p className="mt-1.5 text-[15px] font-medium text-slate-600">
                             Gérez tous les collaborateurs et suivez leur intégration.
                         </p>
                     </div>
@@ -65,7 +65,7 @@ export default function EmployeesList({ employees, filters }) {
 
                 <div className="rounded-3xl border border-slate-200/60 bg-white/70 backdrop-blur-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm text-slate-600">
+                        <table className="w-full text-left text-sm text-slate-800">
                             <thead className="bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500 font-bold border-b border-slate-200/60">
                                 <tr>
                                     <th className="px-6 py-5">Employé</th>
@@ -78,9 +78,9 @@ export default function EmployeesList({ employees, filters }) {
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                                 {employees.data.map((employee, index) => {
-                                    const isComplete = employee.progress === 100;
+                                    const isComplete = employee.is_complete || employee.progress === 100;
                                     const isNotStarted = employee.total_steps === 0;
-                                    const statusLabel = isComplete ? 'Active' : isNotStarted ? 'Pending' : 'Onboarding';
+                                    const statusLabel = isComplete ? 'Terminé' : isNotStarted ? 'En attente' : 'En cours';
 
                                     const statusClasses = isComplete
                                         ? 'bg-emerald-100/80 text-emerald-700 border-emerald-200'
@@ -109,15 +109,15 @@ export default function EmployeesList({ employees, filters }) {
                                                         {employee.name.charAt(0).toUpperCase()}
                                                     </div>
                                                     <div>
-                                                        <p className="font-bold text-slate-900 text-[15px] group-hover:text-indigo-600 transition-colors">{employee.name}</p>
-                                                        <p className="text-xs font-medium text-slate-500 mt-1">{employee.email || employee.personal_email}</p>
+                                                        <p className="font-bold text-black text-[15px] group-hover:text-indigo-600 transition-colors">{employee.name}</p>
+                                                        <p className="text-xs font-medium text-slate-600 mt-1">{employee.email || employee.personal_email}</p>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-5">
                                                 <div className="flex items-center gap-2">
                                                     <span className="w-2 h-2 rounded-full bg-indigo-400"></span>
-                                                    <span className="font-semibold text-slate-700">
+                                                    <span className="font-semibold text-slate-900">
                                                         {typeof employee.department === 'object' ? employee.department?.name : employee.department || '—'}
                                                     </span>
                                                 </div>
@@ -128,7 +128,7 @@ export default function EmployeesList({ employees, filters }) {
                                                 </span>
                                             </td>
                                             <td className="px-6 py-5">
-                                                <span className={`inline-flex items-center justify-center rounded-xl px-4 py-1.5 text-[13px] font-bold border shadow-sm ${statusClasses}`}>
+                                                <span className={`inline-flex items-center justify-center whitespace-nowrap rounded-xl px-4 py-1.5 text-[13px] font-bold border shadow-sm ${statusClasses}`}>
                                                     {statusLabel}
                                                 </span>
                                             </td>
@@ -140,11 +140,11 @@ export default function EmployeesList({ employees, filters }) {
                                                             style={{ width: `${employee.progress}%`, transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)' }}
                                                         />
                                                     </div>
-                                                    <span className="text-[13px] font-black text-slate-700 w-8">{employee.progress}%</span>
+                                                    <span className="text-[13px] font-black text-black w-8">{employee.progress}%</span>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-5">
-                                                <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                                <div className="flex items-center justify-end gap-2 group-hover:transition-opacity duration-300">
                                                     <Link
                                                         href={route('hr.employees.show', employee.id)}
                                                         title="Voir Workflow"
@@ -155,7 +155,7 @@ export default function EmployeesList({ employees, filters }) {
                                                     <Link
                                                         href={route('hr.employees.edit', employee.id)}
                                                         title="Éditer le profil"
-                                                        className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-400 bg-white border border-slate-200 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition-colors shadow-sm"
+                                                        className="flex items-center justify-center w-9 h-9 rounded-xl text-indigo-600 bg-indigo-50 border border-indigo-200 hover:bg-indigo-600 hover:text-white transition-all shadow-sm"
                                                     >
                                                         <Pencil size={18} strokeWidth={2.5} />
                                                     </Link>
@@ -189,8 +189,8 @@ export default function EmployeesList({ employees, filters }) {
                     {/* Pagination */}
                     {employees.links && employees.links.length > 3 && (
                         <div className="flex flex-col sm:flex-row items-center justify-between border-t border-slate-200/60 px-6 py-4 bg-slate-50/50 gap-4">
-                            <div className="text-sm font-medium text-slate-500">
-                                Affichage de <span className="font-bold text-slate-900">{employees.from || 0}</span> à <span className="font-bold text-slate-900">{employees.to || 0}</span> sur <span className="font-bold text-slate-900">{employees.total}</span> employés
+                            <div className="text-sm font-medium text-slate-600">
+                                Affichage de <span className="font-bold text-black">{employees.from || 0}</span> à <span className="font-bold text-black">{employees.to || 0}</span> sur <span className="font-bold text-black">{employees.total}</span> employés
                             </div>
                             <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 w-full sm:w-auto">
                                 {employees.links.map((link, k) => {
@@ -207,11 +207,10 @@ export default function EmployeesList({ employees, filters }) {
                                         <Link
                                             key={k}
                                             href={link.url}
-                                            className={`px-4 py-2.5 text-[13px] font-bold rounded-xl border transition-all shadow-sm whitespace-nowrap ${
-                                                link.active
-                                                    ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white border-transparent shadow-indigo-500/30'
-                                                    : 'bg-white text-slate-600 border-slate-200/60 hover:bg-slate-50 hover:text-indigo-600 hover:border-indigo-300'
-                                            }`}
+                                            className={`px-4 py-2.5 text-[13px] font-bold rounded-xl border transition-all shadow-sm whitespace-nowrap ${link.active
+                                                ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white border-transparent shadow-indigo-500/30'
+                                                : 'bg-white text-slate-600 border-slate-200/60 hover:bg-slate-50 hover:text-indigo-600 hover:border-indigo-300'
+                                                }`}
                                             dangerouslySetInnerHTML={{ __html: link.label.replace('Previous', 'Précédent').replace('Next', 'Suivant') }}
                                         />
                                     );

@@ -29,26 +29,7 @@ Cette application est une plateforme complète pour gérer le processus d'intég
 
 ---
 
-## ⚡ Installation & Démarrage Rapide
-
-### Option A : Avec Docker (Recommandé)
-
-Si vous avez Docker et Docker Compose installés, utilisez le script d'automatisation :
-
-1. Clonez le projet.
-2. Donnez les droits d'exécution au script :
-   ```bash
-   chmod +x start.sh
-   ```
-3. Lancez l'installation :
-   ```bash
-   ./start.sh
-   ```
-*Le script s'occupe de créer le `.env`, d'installer les dépendances (Composer & NPM), de générer la clé d'application et de lancer les migrations.*
-
----
-
-### Option B : Installation Manuelle (Local)
+## ⚡ Installation & Démarrage (Local)
 
 1. **Dépendances PHP :**
    ```bash
@@ -68,12 +49,27 @@ Si vous avez Docker et Docker Compose installés, utilisez le script d'automatis
    ```bash
    php artisan migrate
    ```
-5. **Lancement :**
-   Dans deux terminaux séparés :
+---
+
+## 🧪 Exécution & Test
+
+Pour faire fonctionner l'application correctement et tester toutes les fonctionnalités (y compris les envois d'emails et processus en arrière-plan), vous devez lancer ces **3 commandes** simultanément dans des terminaux séparés :
+
+1. **Vite (Frontend) :**
    ```bash
-   php artisan serve
    npm run dev
    ```
+2. **Serveur Laravel (Backend) :**
+   ```bash
+   php artisan serve
+   ```
+3. **Queue Worker (Processus de fond) :**
+   ```bash
+   php artisan queue:work
+   ```
+
+> [!IMPORTANT]
+> Le `queue:work` est essentiel pour le bon fonctionnement des workflows et l'enchaînement automatique des étapes d'onboarding.
 
 ---
 

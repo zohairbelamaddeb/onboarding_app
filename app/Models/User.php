@@ -25,6 +25,7 @@ class User extends Authenticatable
         'department_id',
         'start_date',
         'manager_id',
+        'is_manager',
         'it_equipment',
     ];
 

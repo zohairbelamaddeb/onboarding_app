@@ -26,9 +26,27 @@ class ITController extends Controller
             })
             ->count();
 
+        $completedThisMonth = User::where('role', 'employee')
+            ->whereHas('workflowSteps', function ($q) {
+                $q->where('step_number', 3)
+                  ->where('status', 'completed')
+                  ->whereMonth('updated_at', now()->month)
+                  ->whereYear('updated_at', now()->year);
+            })
+            ->count();
+
+        $totalCompleted = User::where('role', 'employee')
+            ->whereHas('workflowSteps', function ($q) {
+                $q->where('step_number', 3)
+                  ->where('status', 'completed');
+            })
+            ->count();
+
         return Inertia::render('IT/Dashboard', [
             'stats' => [
-                'pending' => $pending,
+                'pending'              => $pending,
+                'completed_this_month' => $completedThisMonth,
+                'total_completed'      => $totalCompleted,
             ],
         ]);
     }
@@ -57,7 +75,20 @@ class ITController extends Controller
 
     public function settings(): Response
     {
-        return Inertia::render('IT/Settings');
+        $history = User::where('role', 'employee')
+            ->where('is_manager', false)
+            ->whereHas('workflowSteps', function ($q) {
+                $q->where('step_number', 3)
+                  ->where('status', 'completed');
+            })
+            ->with('department')
+            ->latest('updated_at')
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('IT/Settings', [
+            'history' => $history,
+        ]);
     }
 
     // ── Formulaire de configuration IT
@@ -69,7 +100,7 @@ class ITController extends Controller
             ->where('step_number', 3)
             ->first();
 
-        abort_if(!$step3 || $step3->status === 'completed', 422);
+        abort_if(!$step3, 404);
 
         $suggestedEmail = Str::slug($employee->name, '.') . '@company.com';
 

@@ -1,159 +1,156 @@
-import { useState } from 'react';
-import { Head } from '@inertiajs/react';
-import { useForm } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import ITLayout from '@/Layouts/ITLayout';
-import { Mail, Server, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
+import { History, CheckCircle2, ShieldCheck, Monitor, Clock, Pencil, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
 
-function SmtpForm() {
-    const [open, setOpen] = useState(false);
-    const { data, setData, processing, errors, post } = useForm({
-        smtp_host: 'smtp.mailtrap.io',
-        smtp_port: '587',
-        smtp_user: '',
-        smtp_password: '',
-        from_email: 'no-reply@company.com',
-        from_name: 'HR System',
-    });
-
-    const submit = (e) => {
-        e.preventDefault();
-        // In a real scenario: post(route('it.settings.save'));
-        alert('Configuration sauvegardée localement (aucun backend SMTP implémenté pour cette démonstration).');
-    };
-
+function Pagination({ links }) {
+    if (links.length <= 3) return null;
+    
     return (
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-            <button
-                onClick={() => setOpen(!open)}
-                className="flex w-full items-center gap-4 p-6 text-left hover:bg-slate-50 transition-colors"
-            >
-                <div className="bg-blue-50 text-blue-600 p-3 rounded-xl flex-shrink-0">
-                    <Mail size={22} />
-                </div>
-                <div className="flex-1">
-                    <h3 className="font-bold text-slate-900">Configuration SMTP — Envoi Email</h3>
-                    <p className="text-sm text-slate-500 mt-0.5">
-                        Configurez le serveur d'envoi pour les emails d'identifiants (Étape 4).
-                    </p>
-                </div>
-                <span className="text-slate-400">
-                    {open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                </span>
-            </button>
-
-            {open && (
-                <form onSubmit={submit} className="border-t border-slate-100 p-6 space-y-5 bg-slate-50/40">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1.5">Hôte SMTP</label>
-                            <input
-                                type="text"
-                                value={data.smtp_host}
-                                onChange={e => setData('smtp_host', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
-                                placeholder="smtp.example.com"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1.5">Port</label>
-                            <input
-                                type="number"
-                                value={data.smtp_port}
-                                onChange={e => setData('smtp_port', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
-                                placeholder="587"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1.5">Utilisateur SMTP</label>
-                            <input
-                                type="text"
-                                value={data.smtp_user}
-                                onChange={e => setData('smtp_user', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
-                                placeholder="username@company.com"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1.5">Mot de passe SMTP</label>
-                            <input
-                                type="password"
-                                value={data.smtp_password}
-                                onChange={e => setData('smtp_password', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
-                                placeholder="••••••••"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1.5">Email d'expéditeur</label>
-                            <input
-                                type="email"
-                                value={data.from_email}
-                                onChange={e => setData('from_email', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1.5">Nom d'expéditeur</label>
-                            <input
-                                type="text"
-                                value={data.from_name}
-                                onChange={e => setData('from_name', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="flex items-center justify-end gap-3 pt-2">
-                        <button
-                            type="button"
-                            onClick={() => setOpen(false)}
-                            className="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
-                        >
-                            Annuler
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-indigo-600/20 disabled:opacity-50"
-                        >
-                            <CheckCircle2 size={16} /> Sauvegarder la configuration
-                        </button>
-                    </div>
-                </form>
-            )}
+        <div className="flex items-center justify-center gap-1.5 py-8">
+            {links.map((link, i) => {
+                const isPrev = link.label.includes('Previous');
+                const isNext = link.label.includes('Next');
+                
+                return (
+                    <Link
+                        key={i}
+                        href={link.url || '#'}
+                        className={`
+                            flex h-10 min-w-[40px] items-center justify-center rounded-xl px-3 text-[13px] font-black transition-all
+                            ${link.active 
+                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200' 
+                                : link.url 
+                                    ? 'bg-white border border-slate-200 text-slate-600 hover:border-indigo-600 hover:text-indigo-600' 
+                                    : 'text-slate-300 pointer-events-none'
+                            }
+                        `}
+                        dangerouslySetInnerHTML={{ 
+                            __html: isPrev ? '<' : isNext ? '>' : link.label 
+                        }}
+                    />
+                );
+            })}
         </div>
     );
 }
 
-export default function SettingsPage() {
+function HistoryRow({ employee }) {
+    const itEquipment = employee.it_equipment || {};
+    
+    return (
+        <tr className="group hover:bg-slate-50/30 transition-colors lowercase">
+            <td className="px-8 py-5">
+                <div className="flex items-center gap-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white font-black text-sm shadow-lg shadow-indigo-100">
+                        {employee.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                        <p className="font-black text-slate-900 leading-none mb-1">{employee.name}</p>
+                        <p className="text-[11px] font-bold text-slate-500">
+                            {employee.email}
+                        </p>
+                    </div>
+                </div>
+            </td>
+            <td className="px-8 py-5">
+                <p className="text-sm font-bold text-slate-600">{employee.department?.name || 'it support'}</p>
+            </td>
+            <td className="px-8 py-5">
+                <div className="flex items-center gap-2">
+                    <Monitor size={14} className="text-indigo-400" />
+                    <p className="text-sm font-bold text-slate-600">{itEquipment.pc_type || '—'}</p>
+                </div>
+            </td>
+            <td className="px-8 py-5 text-right">
+                <div className="flex items-center justify-end gap-4">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600">
+                        <CheckCircle2 size={14} />
+                        <span className="text-[11px] font-black uppercase tracking-widest">configuré</span>
+                    </div>
+                    <Link
+                        href={route('it.employees.configure', employee.id)}
+                        className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-600 hover:shadow-xl hover:shadow-indigo-500/10 transition-all"
+                    >
+                        <Pencil size={16} />
+                    </Link>
+                </div>
+            </td>
+        </tr>
+    );
+}
+
+export default function ArchivesPage({ history }) {
     return (
         <ITLayout>
-            <Head title="Paramètres Techniques | IT" />
+            <Head title="archives & historique | it" />
 
-            <div className="mx-auto max-w-4xl px-8 py-10">
-                <div className="mb-8">
-                    <h1 className="text-[26px] font-black text-slate-900 tracking-tight">
-                        Paramètres Techniques
-                    </h1>
-                    <p className="mt-1.5 text-sm font-medium text-slate-500">
-                        Configuration des services systèmes utilisés par la plateforme.
-                    </p>
+            <div className="mx-auto max-w-6xl px-4 py-8 animate-fade-in-up lowercase">
+                
+                {/* Header */}
+                <div className="mb-10 flex items-center justify-between">
+                    <div>
+                        <h1 className="text-3xl font-black text-slate-900 tracking-tighter [font-family:'Outfit']">archives & historique</h1>
+                        <p className="text-sm font-bold text-slate-500 mt-1">historique complet des collaborateurs configurés par le département it.</p>
+                    </div>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 rounded-2xl border border-indigo-100">
+                        <Clock size={16} className="text-indigo-600" />
+                        <span className="text-[11px] font-black text-indigo-600 uppercase tracking-widest">{history.total} entrées</span>
+                    </div>
                 </div>
 
-                <div className="flex flex-col gap-6">
-                    <SmtpForm />
-
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-start gap-4 opacity-60">
-                        <div className="bg-emerald-50 text-emerald-600 p-3 rounded-xl flex-shrink-0">
-                            <Server size={22} />
+                {/* Info Card - Modern Blue Style */}
+                <div className="mb-10 bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-indigo-200">
+                    <div className="absolute -right-20 -top-20 w-80 h-80 bg-white/10 rounded-full blur-3xl"></div>
+                    <div className="absolute -left-20 -bottom-20 w-64 h-64 bg-indigo-400/20 rounded-full blur-3xl"></div>
+                    
+                    <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
+                        <div className="h-20 w-20 rounded-3xl bg-white/20 backdrop-blur-2xl flex items-center justify-center border border-white/30 shadow-2xl">
+                            <ShieldCheck size={40} className="text-white" />
                         </div>
-                        <div>
-                            <h3 className="font-bold text-slate-900 mb-1">Intégration Active Directory</h3>
-                            <p className="text-sm text-slate-500">Liaison LDAP pour automatisation des comptes (module à venir).</p>
-                            <span className="mt-3 inline-block px-3 py-1 bg-slate-100 text-slate-500 rounded-full text-xs font-bold">Bientôt disponible</span>
+                        <div className="text-center md:text-left">
+                            <h2 className="text-2xl font-black tracking-tight">traçabilité technique garantie</h2>
+                            <p className="text-indigo-50 text-base font-medium mt-2 leading-relaxed max-w-xl">
+                                visualisez les accès accordés et modifiez les configurations si nécessaire. les managers sont automatiquement exclus pour une gestion simplifiée des recrues.
+                            </p>
                         </div>
                     </div>
+                </div>
+
+                {/* History Table */}
+                <div className="bg-white border border-slate-200/60 rounded-[2.5rem] shadow-[0_10px_40px_rgba(0,0,0,0.02)] overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                            <thead>
+                                <tr className="bg-slate-50/50 border-b border-slate-100">
+                                    <th className="px-8 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">collaborateur / email</th>
+                                    <th className="px-8 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">département</th>
+                                    <th className="px-8 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">type de poste</th>
+                                    <th className="px-8 py-5 text-right text-[11px] font-black uppercase tracking-widest text-slate-400">actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {history.data.length > 0 ? (
+                                    history.data.map((employee) => (
+                                        <HistoryRow key={employee.id} employee={employee} />
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan="4" className="px-8 py-24 text-center">
+                                            <div className="flex flex-col items-center gap-4">
+                                                <div className="h-16 w-16 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300">
+                                                    <Mail size={32} />
+                                                </div>
+                                                <p className="text-[15px] font-bold text-slate-400">aucun historique de configuration trouvé.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {/* Pagination */}
+                    <Pagination links={history.links} />
                 </div>
             </div>
         </ITLayout>

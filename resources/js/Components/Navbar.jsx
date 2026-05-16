@@ -26,11 +26,11 @@ export default function Navbar() {
         .substring(0, 2);
 
     return (
-        <header className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <header className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm lowercase">
             <div className="flex h-16 items-center justify-between px-6 lg:px-8 relative z-50">
                 
-                {/* Section Gauche : Recherche (Admin RH/IT uniquement) */}
-                <div className="flex flex-1 items-center relative z-50">
+                {/* Section Gauche : Recherche */}
+                <div className="flex flex-1 items-center gap-6 relative z-50">
                     {/* Barre de Recherche (Affichage Conditionnel) */}
                     {canSearch && (
                         <div className="relative w-[400px] group hidden md:block">
@@ -39,8 +39,8 @@ export default function Navbar() {
                             </div>
                             <input
                                 type="text"
-                                placeholder="Rechercher un employé..."
-                                className="block w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl bg-slate-50/50 text-sm focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 focus:bg-white transition-all"
+                                placeholder="rechercher un employé..."
+                                className="block w-full pl-10 pr-4 py-2 border border-slate-300 rounded-xl bg-slate-50/50 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 focus:bg-white transition-all"
                             />
                         </div>
                     )}
@@ -49,12 +49,10 @@ export default function Navbar() {
                 {/* Section Droite : Notifications & User Dropdown */}
                 <div className="flex items-center gap-4 relative z-50">
                     
-                    {/* Paramètres (Accès Rapide) */}
                     <Link href="#" className="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all cursor-pointer">
                         <Settings size={20} />
                     </Link>
 
-                    {/* Notifications */}
                     <Dropdown>
                         <Dropdown.Trigger>
                             <button className="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all relative outline-none cursor-pointer">
@@ -64,20 +62,18 @@ export default function Navbar() {
                                 </span>
                             </button>
                         </Dropdown.Trigger>
-
                         <Dropdown.Content width="w-80" contentClasses="py-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-[100]">
-                            <div className="px-4 py-2 border-b border-slate-50 mb-1 font-bold text-sm text-slate-800">
-                                Notifications
+                            <div className="px-4 py-2 border-b border-slate-50 mb-1 font-bold text-sm text-slate-800 lowercase">
+                                notifications
                             </div>
                             <div className="max-h-[300px] overflow-y-auto px-4 py-3 text-xs text-slate-500 italic text-center">
-                                Aucune nouvelle notification pour le moment.
+                                aucune nouvelle notification pour le moment.
                             </div>
                         </Dropdown.Content>
                     </Dropdown>
 
                     <div className="h-8 w-px bg-slate-200 mx-1 hidden sm:block"></div>
 
-                    {/* Menu Profil (User Dropdown) */}
                     <Dropdown>
                         <Dropdown.Trigger>
                             <button className="flex items-center gap-3 p-1.5 pr-3 hover:bg-slate-100/80 rounded-2xl transition-all outline-none group cursor-pointer">
@@ -85,11 +81,11 @@ export default function Navbar() {
                                     {initials}
                                 </div>
                                 <div className="hidden sm:block text-left">
-                                    <p className="text-xs font-bold text-slate-800 leading-none mb-1">{user.name}</p>
-                                    <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest leading-none">
-                                        {userRole === 'hr' || userRole === 'rh' ? 'Admin RH' : 
-                                         userRole === 'it' ? 'Technicien IT' : 
-                                         userRole === 'admin' ? 'Administrateur' : 'Nouvel Employé'}
+                                    <p className="text-xs font-black text-black leading-none mb-1">{user.name}</p>
+                                    <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest leading-none">
+                                        {userRole === 'hr' || userRole === 'rh' ? 'admin rh' : 
+                                         userRole === 'it' ? 'technicien it' : 
+                                         userRole === 'admin' ? 'administrateur' : 'nouvel employé'}
                                     </p>
                                 </div>
                             </button>
@@ -97,13 +93,13 @@ export default function Navbar() {
 
                         <Dropdown.Content width="w-56" contentClasses="py-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-[100]">
                             <div className="px-4 py-3 border-b border-slate-50 mb-1">
-                                <p className="text-xs font-medium text-slate-500 italic">Connecté :</p>
+                                <p className="text-xs font-medium text-slate-500 italic lowercase">connecté :</p>
                                 <p className="text-sm font-bold text-slate-800 truncate">{user.email}</p>
                             </div>
                             
-                            <Dropdown.Link href={route('profile.edit')} className="flex items-center gap-2.5 px-4 py-2.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors font-semibold">
+                            <Dropdown.Link href={route('profile.edit')} className="flex items-center gap-2.5 px-4 py-2.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors font-semibold lowercase">
                                 <User size={16} />
-                                Mon Profil
+                                mon profil
                             </Dropdown.Link>
 
                             <div className="border-t border-slate-50 my-1"></div>
@@ -112,10 +108,10 @@ export default function Navbar() {
                                 method="post" 
                                 href={route('logout')} 
                                 as="button" 
-                                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-red-500 hover:bg-red-50 transition-colors font-bold outline-none cursor-pointer"
+                                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-red-500 hover:bg-red-50 transition-colors font-bold outline-none cursor-pointer lowercase"
                             >
                                 <LogOut size={16} />
-                                Déconnexion
+                                déconnexion
                             </Dropdown.Link>
                         </Dropdown.Content>
                     </Dropdown>

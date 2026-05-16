@@ -49,14 +49,26 @@ class EmployeeController extends Controller
             ->trainings()
             ->get()
             ->map(fn ($t) => [
-                'id' => $t->id,
-                'title' => $t->title,
-                'description' => $t->description,
-                'status' => $t->pivot->status,
+                'id'           => $t->id,
+                'title'        => $t->title,
+                'description'  => $t->description,
+                'status'       => $t->pivot->status,
+                'content_type' => $t->content_type,
+                'content_url'  => $t->content_url,
+                'content_body' => $t->content_body,
             ]);
 
         return Inertia::render('Employee/Trainings', [
             'trainings' => $trainings,
+        ]);
+    }
+
+    public function equipment(Request $request): Response
+    {
+        $user = $request->user();
+        return Inertia::render('Employee/Equipment', [
+            'equipment' => $user->it_equipment,
+            'professional_email' => $user->email,
         ]);
     }
 

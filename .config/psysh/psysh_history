@@ -1,0 +1,7 @@
+\App\Models\User::create([
+    'name' => 'Admin RH',
+    'email' => 'rh@test.com',
+    'password' => bcrypt('password'),
+    'role' => 'rh'
+]);
+

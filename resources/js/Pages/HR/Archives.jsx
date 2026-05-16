@@ -1,98 +1,138 @@
 import { Head, Link, router } from '@inertiajs/react';
 import HRLayout from '@/Layouts/HRLayout';
-import { CheckCircle, XCircle, RotateCcw } from 'lucide-react';
+import { CheckCircle, XCircle, RotateCcw, Trash2, Clock, User, History } from 'lucide-react';
 
 export default function Archives({ employees }) {
     const handleRestore = (id, name) => {
-        if (confirm(`Êtes-vous sûr de vouloir restaurer l'employé ${name} ?`)) {
+        if (confirm(`êtes-vous sûr de vouloir restaurer l'employé ${name} ?`)) {
             router.post(route('hr.employees.restore', id));
+        }
+    };
+
+    const handleForceDelete = (id, name) => {
+        if (confirm(`attention : êtes-vous sûr de vouloir supprimer définitivement ${name} ? cette action est irréversible.`)) {
+            router.delete(route('hr.employees.force_delete', id));
+        }
+    };
+
+    const handleSoftDelete = (id, name) => {
+        if (confirm(`voulez-vous archiver et supprimer temporairement ${name} ?`)) {
+            router.delete(route('hr.employees.destroy', id));
         }
     };
 
     return (
         <HRLayout>
-            <Head title="Archives | RH" />
+            <Head title="archives | hr" />
 
-            <div className="mx-auto max-w-6xl px-8 py-10">
-                <div className="mb-8 flex items-center justify-between">
+            <div className="mx-auto max-w-6xl px-10 py-12 animate-fade-in-up lowercase">
+                
+                {/* Header Section */}
+                <div className="mb-12 flex items-center justify-between">
                     <div>
-                        <h1 className="text-[26px] font-black text-slate-900 tracking-tight">
-                            Archives des Intégrations
-                        </h1>
-                        <p className="mt-1.5 text-sm font-medium text-slate-500">
-                            Consultez l'historique des intégrations terminées ou restaurez les profils supprimés.
+                        <div className="flex items-center gap-3 mb-2">
+                            <div className="h-10 w-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-lg">
+                                <History size={20} />
+                            </div>
+                            <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+                                archives des intégrations
+                            </h1>
+                        </div>
+                        <p className="text-sm font-bold text-slate-500 max-w-2xl">
+                            consultez l'historique des intégrations terminées ou gérez les profils archivés.
                         </p>
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.02)] overflow-hidden">
+                {/* Main Content Table */}
+                <div className="rounded-[2.5rem] border border-slate-200 bg-white shadow-2xl shadow-slate-200/40 overflow-hidden animate-scale-in">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm text-slate-600">
-                            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-widest text-slate-500 font-bold">
-                                <tr>
-                                    <th className="px-6 py-4">Collaborateur</th>
-                                    <th className="px-6 py-4">Période</th>
-                                    <th className="px-6 py-4">Statut</th>
-                                    <th className="px-6 py-4 text-right">Actions</th>
+                        <table className="w-full text-left text-sm">
+                            <thead>
+                                <tr className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-black text-slate-400 tracking-widest uppercase">
+                                    <th className="px-8 py-5">collaborateur</th>
+                                    <th className="px-8 py-5">période d'onboarding</th>
+                                    <th className="px-8 py-5">statut final</th>
+                                    <th className="px-8 py-5 text-right">actions de gestion</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-slate-50">
                                 {employees.map(employee => {
                                     const isDeleted = employee.status === 'deleted';
 
                                     return (
-                                        <tr 
-                                            key={employee.id} 
-                                            className="group hover:bg-slate-50 transition-colors"
-                                        >
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-500 shadow-sm">
-                                                        {employee.name.charAt(0).toUpperCase()}
+                                        <tr key={employee.id} className="group hover:bg-slate-50/50 transition-all duration-300">
+                                            <td className="px-8 py-6">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-white border border-slate-200 text-slate-400 shadow-sm">
+                                                        <User size={20} strokeWidth={2.5} />
                                                     </div>
                                                     <div>
-                                                        <p className={`font-bold text-[14px] ${isDeleted ? 'text-slate-500 line-through' : 'text-slate-900'}`}>{employee.name}</p>
-                                                        <p className="text-xs font-medium text-slate-400 mt-0.5">{employee.email}</p>
+                                                        <p className={`text-[15px] font-black tracking-tight ${isDeleted ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
+                                                            {employee.name}
+                                                        </p>
+                                                        <p className="text-[11px] font-bold text-slate-400 mt-0.5">{employee.personal_email}</p>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 font-medium text-slate-700">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-slate-500">{employee.start_date}</span>
-                                                    <span className="text-slate-300">➔</span>
-                                                    <span className={`${isDeleted ? 'text-red-500 font-semibold' : 'text-slate-900 font-semibold'}`}>{employee.completed_date}</span>
+                                            <td className="px-8 py-6">
+                                                <div className="flex items-center gap-3 font-bold text-xs">
+                                                    <span className="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200/50">{employee.start_date}</span>
+                                                    <span className="text-indigo-300">➔</span>
+                                                    <span className={`px-2 py-1 rounded-lg border ${isDeleted ? 'bg-rose-50 text-rose-500 border-rose-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
+                                                        {employee.completed_date || 'n/a'}
+                                                    </span>
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td className="px-8 py-6">
                                                 {isDeleted ? (
-                                                    <span className="inline-flex items-center gap-1.5 justify-center rounded-full bg-red-50 text-red-700 px-3 py-1 text-xs font-medium border border-red-200/50">
+                                                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 border border-rose-100/50 text-[10px] font-black tracking-tight">
                                                         <XCircle size={14} />
-                                                        Archivé/Supprimé
-                                                    </span>
+                                                        archivé & supprimé
+                                                    </div>
                                                 ) : (
-                                                    <span className="inline-flex items-center gap-1.5 justify-center rounded-full bg-emerald-50 text-emerald-700 px-3 py-1 text-xs font-medium border border-emerald-200/50">
+                                                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100/50 text-[10px] font-black tracking-tight">
                                                         <CheckCircle size={14} />
-                                                        Terminé
-                                                    </span>
+                                                        intégration terminée
+                                                    </div>
                                                 )}
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td className="px-8 py-6">
                                                 <div className="flex items-center justify-end gap-3">
                                                     {isDeleted ? (
-                                                        <button 
-                                                            onClick={() => handleRestore(employee.id, employee.name)}
-                                                            className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold text-emerald-600 bg-white border border-emerald-600 rounded-lg hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
-                                                        >
-                                                            <RotateCcw size={14} strokeWidth={2.5} /> Restaurer
-                                                        </button>
+                                                        <>
+                                                            <button 
+                                                                onClick={() => handleRestore(employee.id, employee.name)}
+                                                                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 text-white text-[11px] font-black shadow-lg shadow-emerald-100 hover:bg-emerald-600 hover:scale-105 active:scale-95 transition-all"
+                                                            >
+                                                                <RotateCcw size={14} strokeWidth={3} />
+                                                                restaurer
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => handleForceDelete(employee.id, employee.name)}
+                                                                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-rose-100 text-rose-500 text-[11px] font-black shadow-sm hover:bg-rose-500 hover:text-white hover:scale-105 active:scale-95 transition-all"
+                                                            >
+                                                                <Trash2 size={14} strokeWidth={2.5} />
+                                                                supprimer
+                                                            </button>
+                                                        </>
                                                     ) : (
-                                                        <Link 
-                                                            href={route('hr.employees.show', employee.id)} 
-                                                            title="Consulter l'historique des validations"
-                                                            className="px-3 py-1.5 text-[13px] font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors"
-                                                        >
-                                                            Voir le Dossier
-                                                        </Link>
+                                                        <>
+                                                            <Link 
+                                                                href={route('hr.employees.show', employee.id)} 
+                                                                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-black shadow-lg shadow-slate-200 hover:bg-indigo-600 hover:shadow-indigo-100 hover:scale-105 active:scale-95 transition-all"
+                                                            >
+                                                                <Clock size={14} strokeWidth={3} />
+                                                                voir dossier
+                                                            </Link>
+                                                            <button 
+                                                                onClick={() => handleSoftDelete(employee.id, employee.name)}
+                                                                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-rose-100 text-rose-500 text-[11px] font-black shadow-sm hover:bg-rose-500 hover:text-white hover:scale-105 active:scale-95 transition-all"
+                                                            >
+                                                                <Trash2 size={14} strokeWidth={2.5} />
+                                                                supprimer
+                                                            </button>
+                                                        </>
                                                     )}
                                                 </div>
                                             </td>
@@ -101,8 +141,13 @@ export default function Archives({ employees }) {
                                 })}
                                 {employees.length === 0 && (
                                     <tr>
-                                        <td colSpan="4" className="px-6 py-16 text-center text-slate-600 font-medium tracking-wide text-sm">
-                                            Aucun dossier archivé (aucun profil clôturé ou supprimé).
+                                        <td colSpan="4" className="px-8 py-20 text-center">
+                                            <div className="flex flex-col items-center gap-4">
+                                                <div className="h-16 w-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-200">
+                                                    <History size={32} />
+                                                </div>
+                                                <p className="text-sm font-bold text-slate-400">aucun dossier trouvé dans les archives.</p>
+                                            </div>
                                         </td>
                                     </tr>
                                 )}

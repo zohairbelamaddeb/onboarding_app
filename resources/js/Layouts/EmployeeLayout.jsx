@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Home, BookOpen, GitCommitVertical, LogOut, Activity } from 'lucide-react';
+import { Home, BookOpen, GitCommitVertical, LogOut, Activity, Monitor } from 'lucide-react';
 import Navbar from '@/Components/Navbar';
 import TypewriterLogo from '@/Components/TypewriterLogo';
 
@@ -7,7 +7,7 @@ function NavItem({ href, text, icon: Icon, active }) {
     return (
         <Link
             href={href}
-            className={`flex items-center gap-3.5 rounded-l-none rounded-r-full px-8 py-3.5 text-sm font-semibold transition-all duration-300 border-l-4 ${
+            className={`flex items-center gap-3.5 px-8 py-3.5 text-sm font-semibold transition-all duration-300 border-l-4 ${
                 active 
                     ? 'border-blue-700 bg-blue-50/60 text-blue-800' 
                     : 'border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-900'
@@ -57,17 +57,21 @@ export default function EmployeeLayout({ children }) {
                         icon={GitCommitVertical}
                         active={component === 'Employee/Workflow'}
                     />
+                    <NavItem
+                        href={route('employee.equipment')}
+                        text="Mon Équipement"
+                        icon={Monitor}
+                        active={component === 'Employee/Equipment'}
+                    />
                 </nav>
-
-                {/* User Area / Logout */}
             </aside>
 
             {/* Main Content Area */}
-            <main className="ml-[260px] flex-1 overflow-y-auto custom-scrollbar relative">
-                <div className="sticky top-0 z-10 bg-[#f8fafc]/90 backdrop-blur-md">
+            <main className="ml-[260px] flex-1 overflow-y-auto relative">
+                <div className="sticky top-0 z-10 bg-[#f8fafc]/90 backdrop-blur-md border-b border-slate-200/40">
                     <Navbar />
                 </div>
-                <div className="pt-2 px-8 pb-8 relative z-0">
+                <div className="p-8 relative z-0">
                     {children}
                 </div>
             </main>

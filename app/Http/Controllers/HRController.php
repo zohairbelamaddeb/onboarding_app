@@ -14,10 +14,12 @@ class HRController extends Controller
 {
     public function __construct(private readonly OnboardingService $onboarding) {}
 
-    // ── Dashboard RH (vue globale des employés)
+    // ── Dashboard HR (vue globale des employés en cours)
     public function dashboard(): Response
     {
         $employees = User::where('role', 'employee')
+            ->whereNull('deleted_at')
+            ->where('is_manager', false)
             ->with(['department', 'manager'])
             ->withCount([
                 'workflowSteps as total_steps',
@@ -25,28 +27,48 @@ class HRController extends Controller
             ])
             ->latest()
             ->get()
-            ->map(fn ($u) => [
-                'id' => $u->id,
-                'name' => $u->name,
-                'email' => $u->email,
-                'department' => $u->department?->name ?? '—',
-                'manager' => $u->manager?->name ?? '—',
-                'progress' => $u->total_steps
+            ->filter(function ($u) {
+                $isDossierValidated = $u->workflowSteps()->where('step_number', 6)->where('status', 'completed')->exists();
+                $progress = $u->total_steps ? ($u->completed_steps / $u->total_steps) * 100 : 0;
+                // On EXCLUT ceux qui ont fini (Step 6 OU 100%)
+                return !($isDossierValidated || $progress >= 100);
+            })
+            ->map(function ($u) {
+                $actualProgress = $u->total_steps
                     ? (int) round(($u->completed_steps / $u->total_steps) * 100)
-                    : 0,
-            ]);
+                    : 0;
+
+                return [
+                    'id'              => $u->id,
+                    'name'            => $u->name,
+                    'email'           => $u->email,
+                    'personal_email'  => $u->personal_email,
+                    'department'      => $u->department?->name ?? '—',
+                    'manager'         => $u->manager?->name ?? '—',
+                    'progress'        => $actualProgress,
+                    'total_steps'     => $u->total_steps,
+                    'completed_steps' => $u->completed_steps,
+                    'is_complete'     => false,
+                ];
+            })
+            ->values();
 
         return Inertia::render('HR/Dashboard', [
             'employees' => $employees,
         ]);
     }
 
-    // ── Liste employés
+    // ── Liste employés (en cours uniquement)
     public function index(Request $request): Response
     {
         $search = $request->input('search');
 
         $employees = User::where('role', 'employee')
+            ->whereNull('deleted_at')
+            ->where('is_manager', false)
+            ->whereDoesntHave('workflowSteps', function ($q) {
+                $q->where('step_number', 6)->where('status', 'completed');
+            })
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
@@ -54,14 +76,36 @@ class HRController extends Controller
                       ->orWhere('personal_email', 'like', "%{$search}%");
                 });
             })
-            ->with('department')
+            ->with(['department', 'workflowSteps'])
+            ->withCount([
+                'workflowSteps as total_steps',
+                'workflowSteps as completed_steps' => fn ($q) => $q->where('status', 'completed'),
+            ])
             ->latest()
             ->paginate(10)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(function ($u) {
+                $actualProgress = $u->total_steps
+                    ? (int) round(($u->completed_steps / $u->total_steps) * 100)
+                    : 0;
+
+                return [
+                    'id'              => $u->id,
+                    'name'            => $u->name,
+                    'email'           => $u->email,
+                    'personal_email'  => $u->personal_email,
+                    'department'      => $u->department,
+                    'employment_type' => $u->employment_type,
+                    'progress'        => $actualProgress,
+                    'total_steps'     => $u->total_steps,
+                    'completed_steps' => $u->completed_steps,
+                    'is_complete'     => false,
+                ];
+            });
 
         return Inertia::render('HR/EmployeesList', [
             'employees' => $employees,
-            'filters' => ['search' => $search],
+            'filters'   => ['search' => $search],
         ]);
     }
 
@@ -83,7 +127,7 @@ class HRController extends Controller
     {
         return Inertia::render('HR/CreateEmployee', [
             'departments' => Department::all(),
-            'managers' => User::whereIn('role', ['rh', 'employee'])->get(),
+            'managers' => User::where('is_manager', true)->get(['id', 'name', 'department_id']),
         ]);
     }
 
@@ -96,6 +140,7 @@ class HRController extends Controller
             'department_id' => 'required|exists:departments,id',
             'employment_type' => 'required',
             'manager_id' => 'nullable|exists:users,id',
+            'start_date' => 'nullable|date',
         ]);
 
         $employee = User::create([
@@ -104,14 +149,13 @@ class HRController extends Controller
             'password' => null,
         ]);
 
-        // Initialisation du workflow d'intégration
         $this->onboarding->createWorkflowSteps($employee);
-        
-        // Assignation des formations selon le type de contrat
         $this->onboarding->assignTrainings($employee);
+        $this->onboarding->autoCompleteStep($employee, 1);
+        $this->onboarding->onStepManuallyValidated($employee, 1);
 
         return redirect()->route('hr.dashboard')
-            ->with('success', 'Employé créé avec succès.');
+            ->with('success', 'employé créé avec succès.');
     }
 
     public function edit(User $employee): Response
@@ -121,7 +165,7 @@ class HRController extends Controller
         return Inertia::render('HR/EditEmployee', [
             'employee' => $employee->load('department'),
             'departments' => Department::all(),
-            'managers' => User::whereIn('role', ['rh', 'employee'])->get(),
+            'managers' => User::where('is_manager', true)->get(['id', 'name', 'department_id']),
         ]);
     }
 
@@ -131,7 +175,7 @@ class HRController extends Controller
 
         $employee->update($request->all());
 
-        return redirect()->route('hr.dashboard')->with('success', 'Employé mis à jour.');
+        return redirect()->route('hr.dashboard')->with('success', 'employé mis à jour.');
     }
 
     public function destroy(User $employee)
@@ -140,17 +184,22 @@ class HRController extends Controller
 
         $employee->delete();
 
-        return back()->with('success', 'Employé supprimé.');
+        return back()->with('success', 'employé archivé.');
     }
 
     public function restore(int $id)
     {
         User::onlyTrashed()->findOrFail($id)->restore();
-
-        return back()->with('success', 'Employé restauré avec succès.');
+        return back()->with('success', 'employé restauré avec succès.');
     }
 
-    // ── Valider étape workflow
+    public function forceDelete(int $id)
+    {
+        $user = User::withTrashed()->findOrFail($id);
+        $user->forceDelete();
+        return back()->with('success', 'employé supprimé définitivement.');
+    }
+
     public function validateStep(WorkflowStep $step)
     {
         abort_if($step->status === 'completed', 422);
@@ -159,7 +208,7 @@ class HRController extends Controller
 
         $this->onboarding->onStepManuallyValidated($step->user, $step->step_number);
 
-        return back()->with('success', 'Étape validée.');
+        return back()->with('success', 'étape validée.');
     }
 
     // ── Workflows
@@ -168,6 +217,8 @@ class HRController extends Controller
         $search = $request->input('search');
 
         $employees = User::where('role', 'employee')
+            ->whereNull('deleted_at')
+            ->where('is_manager', false)
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
@@ -177,24 +228,38 @@ class HRController extends Controller
             })
             ->with('department')
             ->latest()
-            ->paginate(9)
-            ->withQueryString()
-            ->through(function ($u) {
+            ->get()
+            ->filter(function ($u) {
+                $isDossierValidated = $u->workflowSteps()->where('step_number', 6)->where('status', 'completed')->exists();
+                $total = $u->workflowSteps()->count();
+                $completed = $u->workflowSteps()->where('status', 'completed')->count();
+                $progress = $total ? ($completed / $total) * 100 : 0;
+                return !($isDossierValidated || $progress >= 100);
+            })
+            ->map(function ($u) {
                 $total = $u->workflowSteps()->count();
                 $completed = $u->workflowSteps()->where('status', 'completed')->count();
                 $currentStep = $u->workflowSteps()->where('status', 'pending')->orderBy('step_number')->first();
+                
+                $actualProgress = $total ? (int) round(($completed / $total) * 100) : 0;
 
                 return [
-                    'id' => $u->id,
-                    'name' => $u->name,
-                    'department' => $u->department,
-                    'progress' => $total ? (int) round(($completed / $total) * 100) : 0,
-                    'current_step' => $currentStep ? $currentStep->title : 'Terminé',
+                    'id'           => $u->id,
+                    'name'         => $u->name,
+                    'department'   => $u->department,
+                    'progress'     => $actualProgress,
+                    'current_step' => $currentStep ? $currentStep->title : 'en attente',
+                    'is_complete'  => false,
                 ];
-            });
+            })
+            ->values();
 
         return Inertia::render('HR/Workflows', [
-            'employees' => $employees,
+            'employees' => [
+                'data' => $employees,
+                'total' => $employees->count(),
+                'links' => [], 
+            ],
             'filters' => ['search' => $search],
         ]);
     }
@@ -211,21 +276,56 @@ class HRController extends Controller
     public function storeTraining(Request $request)
     {
         $data = $request->validate([
-            'title' => 'required|string',
-            'description' => 'required|string',
+            'title'           => 'required|string',
+            'description'     => 'required|string',
             'target_audience' => 'required|string',
+            'content_type'    => 'required|in:video,pdf,link,text',
+            'content_file'    => 'nullable|file|mimes:pdf,mp4,mov,avi,mkv|max:102400', // Max 100MB
+            'content_url'     => 'nullable|string',
+            'content_body'    => 'nullable|string',
         ]);
+
+        if ($request->hasFile('content_file')) {
+            $path = $request->file('content_file')->store('trainings', 'public');
+            $data['content_url'] = '/storage/' . $path;
+        }
 
         \App\Models\Training::create($data);
 
         return back()->with('success', 'Formation ajoutée avec succès.');
     }
 
-    // ── Archives
+    // ── Archives (Inclut les supprimés ET les terminés)
     public function archives(): Response
     {
+        $archivedUsers = User::withTrashed()
+            ->where('role', 'employee')
+            ->with(['department', 'workflowSteps'])
+            ->get()
+            ->filter(function ($u) {
+                $isCompleted = $u->workflowSteps()->where('step_number', 6)->where('status', 'completed')->exists();
+                $total = $u->workflowSteps()->count();
+                $completed = $u->workflowSteps()->where('status', 'completed')->count();
+                $progress = $total ? ($completed / $total) * 100 : 0;
+                
+                return $u->trashed() || $isCompleted || $progress >= 100;
+            })
+            ->map(function ($u) {
+                $step6 = $u->workflowSteps()->where('step_number', 6)->first();
+                return [
+                    'id'             => $u->id,
+                    'name'           => $u->name,
+                    'personal_email' => $u->personal_email,
+                    'department'     => $u->department?->name,
+                    'status'         => $u->trashed() ? 'deleted' : 'completed',
+                    'start_date'     => $u->start_date ? $u->start_date->format('Y-m-d') : '—',
+                    'completed_date' => ($u->trashed() ? $u->deleted_at : ($step6?->updated_at ?? $u->updated_at))->format('Y-m-d'),
+                ];
+            })
+            ->values();
+
         return Inertia::render('HR/Archives', [
-            'employees' => User::onlyTrashed()->with('department')->get(),
+            'employees' => $archivedUsers,
         ]);
     }
 }

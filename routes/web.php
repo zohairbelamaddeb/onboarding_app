@@ -33,6 +33,7 @@ Route::middleware('auth')->prefix('employee')->name('employee.')->group(function
     Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('dashboard');
     Route::get('/workflow', [EmployeeController::class, 'workflow'])->name('workflow');
     Route::get('/trainings', [EmployeeController::class, 'trainings'])->name('trainings');
+    Route::get('/equipment', [EmployeeController::class, 'equipment'])->name('equipment');
     Route::post('/trainings/{training}/complete', [EmployeeController::class, 'completeTraining'])->name('trainings.complete');
 });
 
@@ -55,6 +56,7 @@ Route::middleware(['auth', 'role:rh'])->prefix('hr')->name('hr.')->group(functio
     Route::delete('/employees/{employee}', [HRController::class, 'destroy'])->name('employees.destroy');
 
     Route::post('/employees/{id}/restore', [HRController::class, 'restore'])->name('employees.restore');
+    Route::delete('/employees/{id}/force', [HRController::class, 'forceDelete'])->name('employees.force_delete');
 
     // Workflows
     Route::get('/workflows', [HRController::class, 'workflows'])->name('workflows');
