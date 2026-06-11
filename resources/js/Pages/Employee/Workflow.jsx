@@ -1,14 +1,14 @@
 import { Head, Link } from '@inertiajs/react';
 import EmployeeLayout from '@/Layouts/EmployeeLayout';
-import { 
-    CheckCircle2, 
-    Circle, 
-    Lock, 
-    Rocket, 
-    Laptop, 
-    Key, 
-    BookOpen, 
-    FileText, 
+import {
+    CheckCircle2,
+    Circle,
+    Lock,
+    Rocket,
+    Laptop,
+    Key,
+    BookOpen,
+    FileText,
     CheckCircle,
     ArrowRight
 } from 'lucide-react';
@@ -18,17 +18,17 @@ export default function Workflow({ steps }) {
         const relevantSteps = steps.filter(s => backendStepIndices.includes(s.step_number));
         if (relevantSteps.every(s => s.status === 'completed')) return 'completed';
         if (relevantSteps.some(s => s.status === 'completed')) return 'current';
-        
+
         const firstUnfinished = steps.find(s => s.status !== 'completed');
         if (firstUnfinished && backendStepIndices.includes(firstUnfinished.step_number)) return 'current';
-        
+
         return 'upcoming';
     };
 
     const employeeSteps = [
         {
             id: 1,
-            title: "Accueil & Bienvenue",
+            title: "Validation d'Embauche",
             desc: "Votre dossier est validé et l'équipe vous attend.",
             icon: Rocket,
             status: getStatus([1, 2]),
@@ -84,11 +84,11 @@ export default function Workflow({ steps }) {
             <Head title="Mon Intégration | Workflow" />
 
             <div className="mx-auto max-w-5xl px-8 py-12">
-                
+
                 {/* ── Header ── */}
-                <div className="mb-12 flex items-center justify-between">
+                <div className="mb-8 flex items-center justify-between">
                     <div>
-                        <h1 className="text-4xl font-black text-slate-900 tracking-tight leading-tight">Mon Onboarding</h1>
+                        <h1 className="text-3xl font-black text-slate-900 tracking-tight leading-tight">Mon Onboarding</h1>
                         <p className="mt-2 text-slate-500 font-medium text-lg">Votre voyage vers l'excellence commence ici.</p>
                     </div>
                     <div className="hidden md:flex h-16 w-16 items-center justify-center rounded-[2rem] bg-indigo-600 text-white shadow-2xl shadow-indigo-100 rotate-12">
@@ -97,11 +97,11 @@ export default function Workflow({ steps }) {
                 </div>
 
                 {/* ── Progress Overview ── */}
-                <div className="mb-16 overflow-hidden rounded-[2.5rem] bg-slate-900 p-10 shadow-2xl relative">
+                <div className="mb-14 overflow-hidden rounded-[2.5rem] bg-slate-900 p-8 shadow-2xl relative">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
                     <div className="flex flex-col md:flex-row items-center gap-12 relative z-10">
                         <div className="relative h-32 w-32 flex-shrink-0">
-                             <svg className="h-32 w-32 transform -rotate-90">
+                            <svg className="h-32 w-32 transform -rotate-90">
                                 <circle
                                     className="text-slate-800"
                                     strokeWidth="10"
@@ -131,7 +131,7 @@ export default function Workflow({ steps }) {
                         <div className="text-center md:text-left flex-1">
                             <h2 className="text-2xl font-black text-white mb-3">Progression de l'aventure</h2>
                             <p className="text-slate-400 text-lg font-medium max-w-lg leading-relaxed">
-                                Vous avez complété <span className="text-indigo-400 font-black">{completedUserSteps} étapes clés</span> sur {employeeSteps.length}. 
+                                Vous avez complété <span className="text-indigo-400 font-black">{completedUserSteps} étapes clés</span> sur {employeeSteps.length}.
                                 L'équipe est ravie de vous voir avancer si vite !
                             </p>
                         </div>
@@ -143,22 +143,20 @@ export default function Workflow({ steps }) {
                     {employeeSteps.map((step, idx) => {
                         const isCompleted = step.status === 'completed';
                         const isCurrent = step.status === 'current';
-                        
+
                         return (
                             <div 
-                                key={step.id} 
-                                className={`group relative flex flex-col p-8 rounded-[2rem] border transition-all duration-500 ${
-                                    isCompleted ? 'bg-white border-emerald-100 shadow-sm opacity-90' : 
-                                    isCurrent ? 'bg-white border-indigo-200 shadow-2xl shadow-indigo-100 ring-2 ring-indigo-50 transform hover:scale-[1.02]' : 
-                                    'bg-slate-50 border-slate-100 opacity-60'
-                                }`}
+                                key={step.id}
+                                className={` group relative flex flex-col p-7 rounded-[2rem] border transition-all duration-500 ${isCompleted ? 'bg-white border-emerald-200 shadow-sm opacity-90' :
+                                        isCurrent ? 'bg-white border-indigo-200 shadow-2xl shadow-indigo-100 ring-2 ring-indigo-50 transform hover:scale-[1.02]' :
+                                            'bg-slate-50 border-emerald-100 opacity-100'
+                                    }`}
                             >
                                 {/* Step Icon */}
-                                <div className={`flex h-16 w-16 items-center justify-center rounded-2xl mb-6 transition-all duration-500 ${
-                                    isCompleted ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-100' : 
-                                    isCurrent ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200' : 
-                                    'bg-white border-2 border-slate-100 text-slate-300'
-                                }`}>
+                                <div className={`flex h-16 w-16 items-center justify-center rounded-2xl mb-6 transition-all duration-500 ${isCompleted ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-100' :
+                                        isCurrent ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200' :
+                                            'bg-white border-2 border-slate-100 text-slate-300'
+                                    }`}>
                                     <step.icon size={28} strokeWidth={2.5} />
                                 </div>
 
@@ -180,7 +178,7 @@ export default function Workflow({ steps }) {
                                 {/* Bottom Info/Actions */}
                                 <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
                                     {isCompleted ? (
-                                        <span className="flex items-center gap-2 text-emerald-600 font-black text-xs uppercase tracking-widest">
+                                        <span className="flex items-center gap-2 text-emerald-600 font-black text-xm uppercase tracking-widest">
                                             <CheckCircle2 size={16} /> Étape validée
                                         </span>
                                     ) : isCurrent ? (
@@ -193,7 +191,7 @@ export default function Workflow({ steps }) {
                                             )}
                                         </div>
                                     ) : (
-                                        <span className="flex items-center gap-2 text-slate-300 font-black text-xs uppercase tracking-widest">
+                                        <span className="flex items-center gap-2 text-slate-500 font-black text-xm uppercase tracking-widest">
                                             <Lock size={16} /> En attente
                                         </span>
                                     )}

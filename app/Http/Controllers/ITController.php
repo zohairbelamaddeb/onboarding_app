@@ -52,9 +52,18 @@ class ITController extends Controller
     }
 
     // ── Liste des tâches IT
-    public function tasks(): Response
+    public function tasks(Request $request): Response
     {
+        $search = $request->input('search');
+
         $employees = User::where('role', 'employee')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%")
+                      ->orWhere('personal_email', 'like', "%{$search}%");
+                });
+            })
             ->with('department')
             ->whereHas('workflowSteps', function ($q) {
                 $q->where('step_number', 3)
@@ -65,6 +74,7 @@ class ITController extends Controller
 
         return Inertia::render('IT/Tasks', [
             'employees' => $employees,
+            'filters' => ['search' => $search],
         ]);
     }
 
@@ -73,10 +83,19 @@ class ITController extends Controller
         return Inertia::render('IT/Assets');
     }
 
-    public function settings(): Response
+    public function settings(Request $request): Response
     {
+        $search = $request->input('search');
+
         $history = User::where('role', 'employee')
             ->where('is_manager', false)
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%")
+                      ->orWhere('personal_email', 'like', "%{$search}%");
+                });
+            })
             ->whereHas('workflowSteps', function ($q) {
                 $q->where('step_number', 3)
                   ->where('status', 'completed');
@@ -88,6 +107,7 @@ class ITController extends Controller
 
         return Inertia::render('IT/Settings', [
             'history' => $history,
+            'filters' => ['search' => $search],
         ]);
     }
 

@@ -66,9 +66,15 @@ class EmployeeController extends Controller
     public function equipment(Request $request): Response
     {
         $user = $request->user();
+        $itAgent = \App\Models\User::where('role', 'it')->first();
+
         return Inertia::render('Employee/Equipment', [
-            'equipment' => $user->it_equipment,
+            'equipment'          => $user->it_equipment,
             'professional_email' => $user->email,
+            'itContact'          => $itAgent ? [
+                'name'  => $itAgent->name,
+                'email' => $itAgent->email,
+            ] : null,
         ]);
     }
 

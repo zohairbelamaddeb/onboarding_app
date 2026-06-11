@@ -82,7 +82,7 @@ export default function ConfigureEmployee({ employee, suggestedEmail, it_equipme
                         {/* Section 1: Email */}
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
                             <div className="lg:col-span-1">
-                                <h3 className="text-sm font-black text-slate-900 tracking-tight mb-2">adresse mail</h3>
+                                <h3 className="text-xl font-black text-slate-900 tracking-tight mb-2">adresse mail</h3>
                                 <p className="text-xs font-bold text-slate-500 leading-relaxed italic">générer l'adresse mail interne pour le collaborateur.</p>
                             </div>
 
@@ -108,7 +108,7 @@ export default function ConfigureEmployee({ employee, suggestedEmail, it_equipme
                         {/* Section 2: Matériel */}
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
                             <div className="lg:col-span-1">
-                                <h3 className="text-sm font-black text-slate-900 tracking-tight mb-2">poste & session</h3>
+                                <h3 className="text-xl font-black text-slate-900 tracking-tight mb-2">poste & session</h3>
                                 <p className="text-xs font-bold text-slate-500 leading-relaxed italic">configuration du matériel et des accès de session.</p>
                             </div>
 
@@ -142,7 +142,7 @@ export default function ConfigureEmployee({ employee, suggestedEmail, it_equipme
 
                                 <FormField label="mot de passe" icon={Key} error={errors.pc_password}>
                                     <Input
-                                        type="text"
+                                        type="password"
                                         value={data.pc_password}
                                         onChange={e => setData('pc_password', e.target.value)}
                                         placeholder="mot de passe provisoire"

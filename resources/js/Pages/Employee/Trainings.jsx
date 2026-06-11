@@ -125,7 +125,7 @@ function TrainingViewer({ training, onClose, onComplete }) {
                 {/* Footer */}
                 <div className="px-8 py-5 border-t border-slate-100 bg-white flex items-center justify-between shrink-0">
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                        Marquez comme terminé une fois votre recherche effectuée
+                        Marquez comme terminé une fois le module consulté
                     </p>
                     <button
                         onClick={onComplete}
@@ -136,9 +136,9 @@ function TrainingViewer({ training, onClose, onComplete }) {
                         }`}
                     >
                         {training.status === 'completed' ? (
-                            <><CheckCircle2 size={16} strokeWidth={3} /> Recherche validée</>
+                            <><CheckCircle2 size={16} strokeWidth={3} /> Validé</>
                         ) : (
-                            <><CheckCircle size={16} strokeWidth={3} /> Valider le module</>
+                            <><CheckCircle size={16} strokeWidth={3} /> Valider</>
                         )}
                     </button>
                 </div>
@@ -195,9 +195,9 @@ function TrainingCard({ training, onView }) {
                 }`}
             >
                 {isCompleted ? (
-                    <><CheckCircle2 size={14} strokeWidth={3} /> Module validé</>
+                    <><CheckCircle2 size={14} strokeWidth={3} /> Validé</>
                 ) : (
-                    <><Eye size={14} strokeWidth={3} /> {training.content_type === 'link' ? 'Chercher & Apprendre' : 'Voir & Apprendre'}</>
+                    <><Eye size={14} strokeWidth={3} /> Voir & Apprendre</>
                 )}
             </button>
         </div>

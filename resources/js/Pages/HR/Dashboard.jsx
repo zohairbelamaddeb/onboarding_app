@@ -101,14 +101,11 @@ function EmployeeRow({ employee }) {
 }
 
 // ── Dashboard Premium ───────────────────────────────────────
-export default function Dashboard({ employees }) {
-    const totalEmployees = employees.length;
-    const completed = employees.filter((e) => e.progress === 100).length;
-    const inProgress = employees.filter((e) => e.progress > 0 && e.progress < 100).length;
-    const avgProgress =
-        totalEmployees > 0
-            ? Math.round(employees.reduce((sum, e) => sum + e.progress, 0) / totalEmployees)
-            : 0;
+export default function Dashboard({ employees, stats }) {
+    const totalEmployees = stats?.total ?? 0;
+    const completed = stats?.completed ?? 0;
+    const inProgress = stats?.in_progress ?? 0;
+    const avgProgress = stats?.avg_progress ?? 0;
 
     const recentEmployees = employees.slice(0, 5);
 

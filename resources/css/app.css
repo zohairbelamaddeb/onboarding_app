@@ -44,3 +44,9 @@ body {
 h1, h2, h3, h4, h5, h6 {
     font-family: 'Outfit', sans-serif;
 }
+
+label {
+    font-weight: 600;
+    font-size: 15px; /* جرب 500 أو 600 */
+    color: #333;      /* تأكد أن اللون ماشي رمادي فاتح بزاف */
+}

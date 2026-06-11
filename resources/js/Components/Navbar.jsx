@@ -1,6 +1,6 @@
-import React from 'react';
-import { Search, Bell, User, LogOut, Settings, Activity } from 'lucide-react';
-import { Link, usePage } from '@inertiajs/react';
+import React, { useState, useEffect } from 'react';
+import { Search, User, LogOut } from 'lucide-react';
+import { Link, usePage, router } from '@inertiajs/react';
 import Dropdown from '@/Components/Dropdown';
 
 /**
@@ -10,6 +10,23 @@ import Dropdown from '@/Components/Dropdown';
 export default function Navbar() {
     const { auth } = usePage().props;
     const user = auth.user;
+
+    // Logique de recherche
+    const urlParams = new URLSearchParams(window.location.search);
+    const [searchQuery, setSearchQuery] = useState(urlParams.get('search') || '');
+
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            if (searchQuery !== (urlParams.get('search') || '')) {
+                router.get(
+                    window.location.pathname,
+                    { search: searchQuery },
+                    { preserveState: true, replace: true, preserveScroll: true }
+                );
+            }
+        }, 300);
+        return () => clearTimeout(timeoutId);
+    }, [searchQuery]);
 
     // Normalisation du rôle (case-insensitive)
     const userRole = user.role?.toLowerCase();
@@ -39,41 +56,18 @@ export default function Navbar() {
                             </div>
                             <input
                                 type="text"
-                                placeholder="rechercher un employé..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="rechercher..."
                                 className="block w-full pl-10 pr-4 py-2 border border-slate-300 rounded-xl bg-slate-50/50 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 focus:bg-white transition-all"
                             />
                         </div>
                     )}
                 </div>
 
-                {/* Section Droite : Notifications & User Dropdown */}
+                {/* Section Droite : User Dropdown */}
                 <div className="flex items-center gap-4 relative z-50">
                     
-                    <Link href="#" className="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all cursor-pointer">
-                        <Settings size={20} />
-                    </Link>
-
-                    <Dropdown>
-                        <Dropdown.Trigger>
-                            <button className="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all relative outline-none cursor-pointer">
-                                <Bell size={20} />
-                                <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white">
-                                    3
-                                </span>
-                            </button>
-                        </Dropdown.Trigger>
-                        <Dropdown.Content width="w-80" contentClasses="py-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-[100]">
-                            <div className="px-4 py-2 border-b border-slate-50 mb-1 font-bold text-sm text-slate-800 lowercase">
-                                notifications
-                            </div>
-                            <div className="max-h-[300px] overflow-y-auto px-4 py-3 text-xs text-slate-500 italic text-center">
-                                aucune nouvelle notification pour le moment.
-                            </div>
-                        </Dropdown.Content>
-                    </Dropdown>
-
-                    <div className="h-8 w-px bg-slate-200 mx-1 hidden sm:block"></div>
-
                     <Dropdown>
                         <Dropdown.Trigger>
                             <button className="flex items-center gap-3 p-1.5 pr-3 hover:bg-slate-100/80 rounded-2xl transition-all outline-none group cursor-pointer">

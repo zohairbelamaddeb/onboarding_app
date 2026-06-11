@@ -186,7 +186,7 @@ export default function Trainings({ trainings }) {
                             <button
                                 key={type}
                                 onClick={() => setFilter(type)}
-                                className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                                className={`px-6 py-2 rounded-xl text-[13px] font-black uppercase tracking-widest transition-all ${
                                     filter === type
                                         ? 'bg-blue-600 text-white shadow-lg shadow-blue-100'
                                         : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'
@@ -199,8 +199,8 @@ export default function Trainings({ trainings }) {
                     
                     <div className="flex items-center gap-4">
                         <div className="text-right px-4 border-r border-slate-100">
-                            <p className="text-xs font-black text-slate-900">{filteredTrainings.length}</p>
-                            <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Affichés</p>
+                            <p className="text-[19x] font-black text-slate-500">{filteredTrainings.length}</p>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Affichés</p>
                         </div>
                         <button
                             onClick={() => setIsModalOpen(true)}
@@ -235,15 +235,15 @@ export default function Trainings({ trainings }) {
                             <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
                                 <div className="flex items-center gap-2 text-slate-400">
                                     <Target size={14} />
-                                    <span className="text-[9px] font-black uppercase tracking-widest">
+                                    <span className="text-[12px] font-black uppercase tracking-widest">
                                         {training.target_audience === 'all' ? 'Tous' : training.target_audience}
                                     </span>
                                 </div>
                                 <button 
                                     onClick={() => setSelectedPreview(training)}
-                                    className="flex items-center gap-1.5 px-4 py-2 bg-slate-50 text-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-50 hover:text-blue-600 transition-all border border-slate-100"
+                                    className="flex items-center gap-1.5 px-4 py-2 bg-slate-50 text-slate-700 rounded-xl text-[12px] font-black  tracking-widest hover:bg-blue-50 hover:text-blue-600 transition-all border border-slate-100"
                                 >
-                                    <Eye size={14} /> Aperçu
+                                    <Eye size={15} /> Aperçu
                                 </button>
                             </div>
                         </div>

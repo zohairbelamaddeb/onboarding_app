@@ -32,7 +32,7 @@ function Stepper({ steps }) {
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 via-pink-500 to-emerald-500 opacity-30"></div>
             
             <div className="flex items-center justify-between mb-8">
-                <h2 className="text-[10px] font-black text-slate-900 tracking-[0.1em] flex items-center gap-2">
+                <h2 className="text-[12px] font-black text-slate-700 tracking-[0.1em] flex items-center gap-2">
                     <div className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-ping"></div>
                     progression en temps réel
                 </h2>
@@ -74,11 +74,11 @@ function Stepper({ steps }) {
 
                             {/* Label & Status */}
                             <div className="text-center w-20">
-                                <p className={`text-[9px] font-black leading-tight mb-1 ${done ? 'text-emerald-600' : active ? 'text-indigo-600 font-black' : 'text-slate-900 font-bold'}`}>
+                                <p className={`text-[12px] font-black leading-tight mb-1 ${done ? 'text-emerald-600' : active ? 'text-indigo-600 font-black' : 'text-slate-900 font-bold'}`}>
                                     {label}
                                 </p>
                                 {done ? (
-                                    <span className="inline-flex items-center gap-1 text-[8px] font-bold text-emerald-600 px-1.5 py-0.5 rounded-full bg-emerald-50">
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 px-1.5 py-0.5 rounded-full bg-emerald-50">
                                         validé
                                     </span>
                                 ) : active ? (
@@ -149,7 +149,7 @@ function CheckCard({ title, subtitle, done, active }) {
                     <p className={`text-xs font-black tracking-tight ${done ? 'text-slate-900' : active ? 'text-indigo-900' : 'text-slate-600'}`}>
                         {title}
                     </p>
-                    {done && <span className="text-[9px] font-black text-emerald-600">ok</span>}
+                    {done && <span className="text-[12px] font-black text-emerald-600">ok</span>}
                 </div>
                 {subtitle && (
                     <p className={`mt-0.5 text-[10px] font-bold ${done ? 'text-slate-500' : active ? 'text-indigo-500' : 'text-slate-400'}`}>
@@ -253,7 +253,7 @@ export default function EmployeeOnboarding({ employee, steps }) {
                              {/* Progress Tracker Card */}
                              <div className={`rounded-2xl border p-6 transition-all duration-700 ${isDone(5) ? 'bg-emerald-50/30 border-emerald-100 shadow-sm' : isActive(5) ? 'bg-white border-indigo-100 shadow-md shadow-indigo-100/30' : 'bg-slate-50/50 border-slate-100 grayscale opacity-60'} lowercase`}>
                                 <div className="flex items-center justify-between mb-4">
-                                    <span className="text-[10px] font-black text-slate-900 tracking-[0.1em]">progression formations</span>
+                                    <span className="text-[12px] font-black text-slate-600 tracking-[0.1em]">progression formations</span>
                                     <span className={`text-xl font-black ${isDone(5) ? 'text-emerald-500' : 'text-indigo-600'}`}>{isDone(5) ? '100%' : '0%'}</span>
                                 </div>
                                 <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden mb-5 border border-slate-200/50">

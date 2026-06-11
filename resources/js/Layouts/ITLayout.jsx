@@ -119,12 +119,6 @@ export default function ITLayout({ children }) {
                     />
                 </nav>
 
-                <div className="p-6 border-t border-slate-50">
-                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                        <p className="text-[10px] font-black text-slate-400 tracking-widest mb-1 uppercase">support it</p>
-                        <p className="text-[11px] font-bold text-slate-900">version 1.2.0 — stable</p>
-                    </div>
-                </div>
             </aside>
 
             <main className="flex-1 flex flex-col min-w-0">

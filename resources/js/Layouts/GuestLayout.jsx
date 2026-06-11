@@ -1,31 +1,70 @@
 import { Link } from '@inertiajs/react';
-import { Fingerprint } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function GuestLayout({ children }) {
-    return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 pt-6 sm:pt-0">
+    const [mousePos, setMousePos] = useState({ x: typeof window !== 'undefined' ? window.innerWidth / 2 : 500, y: typeof window !== 'undefined' ? window.innerHeight / 2 : 500 });
 
-            {/* Logo */}
-            <div className="mb-8">
-                <Link href="/" className="group flex flex-col items-center gap-4 transition-all duration-300 hover:scale-105">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600 shadow-lg shadow-indigo-600/30">
-                        <Fingerprint size={32} className="text-white" />
-                    </div>
-                    <div className="text-center">
-                        <h1 className="text-xl font-bold tracking-tight text-slate-900">OnboardingApp</h1>
-                        <p className="mt-0.5 text-xs font-bold tracking-widest text-indigo-600 uppercase">Secure Login</p>
-                    </div>
-                </Link>
-            </div>
+    useEffect(() => {
+        const handleMouseMove = (e) => {
+            setMousePos({
+                x: e.clientX,
+                y: e.clientY
+            });
+        };
+
+        window.addEventListener('mousemove', handleMouseMove);
+
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+        };
+    }, []);
+
+    return (
+        <div className="relative flex min-h-screen flex-col items-center justify-center bg-slate-50 overflow-hidden pt-6 sm:pt-0">
+            
+            <style>
+                {`
+                @keyframes gridBreathe {
+                    0%, 100% { transform: scale(1); }
+                    50% { transform: scale(1.15); }
+                }
+                .animate-grid-breathe {
+                    animation: gridBreathe 3.5s ease-in-out infinite;
+                }
+                `}
+            </style>
+
+            {/* Grille de base très discrète (Statique) */}
+            <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
+
+            {/* Grille éclairée par la souris avec animation (Respiration / 3D) plus visible */}
+            <div 
+                className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#6366f160_1px,transparent_1px),linear-gradient(to_bottom,#6366f160_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none animate-grid-breathe"
+                style={{
+                    WebkitMaskImage: `radial-gradient(circle 250px at ${mousePos.x}px ${mousePos.y}px, black 0%, transparent 100%)`,
+                    maskImage: `radial-gradient(circle 250px at ${mousePos.x}px ${mousePos.y}px, black 0%, transparent 100%)`
+                }}
+            />
+
+            {/* Effet lumineux doux sous la souris */}
+            <div 
+                className="absolute z-0 rounded-full bg-indigo-500/10 blur-[80px] pointer-events-none"
+                style={{
+                    left: mousePos.x - 150,
+                    top: mousePos.y - 150,
+                    width: '300px',
+                    height: '300px'
+                }}
+            />
 
             {/* Card */}
-            <div className="w-full overflow-hidden px-8 py-8 shadow-xl shadow-slate-200/50 sm:max-w-md sm:rounded-2xl border border-slate-200 bg-white">
+            <div className="relative z-20 w-full overflow-hidden px-12 py-14 shadow-2xl shadow-indigo-900/5 sm:max-w-[480px] sm:rounded-[2.5rem] border border-white bg-white/80 backdrop-blur-2xl animate-fade-in-up">
                 {children}
             </div>
 
             {/* Footer */}
-            <div className="mt-8 text-center text-xs text-slate-500">
-                <p>&copy; {new Date().getFullYear()} OnboardingApp. Accès sécurisé.</p>
+            <div className="relative z-20 mt-10 text-center text-[11px] font-bold tracking-wider uppercase text-slate-400 animate-fade-in-up" style={{ animationDelay: '150ms' }}>
+                <p>&copy; {new Date().getFullYear()} NexusBoard. Accès sécurisé.</p>
             </div>
         </div>
     );

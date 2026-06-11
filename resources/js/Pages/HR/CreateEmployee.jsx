@@ -4,9 +4,9 @@ import { UserPlus, Mail, Users, Briefcase, CalendarDays, ChevronDown, Loader2, A
 import { useState, useEffect } from 'react';
 
 const EMPLOYMENT_TYPES = [
-    { value: 'cdi',      label: 'cdi' },
-    { value: 'cdd',      label: 'cdd' },
-    { value: 'stagiaire', label: 'stage' },
+    { value: 'CDI',      label: 'CDI' },
+    { value: 'CDD',      label: 'CDD' },
+    { value: 'Stagiaire', label: 'Stage' },
 ];
 
 function FormField({ label, icon: Icon, error, children }) {
@@ -115,7 +115,7 @@ export default function CreateEmployee({ managers = [], departments = [] }) {
                             
                             {/* Section Header */}
                             <div className="col-span-full">
-                                <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500 flex items-center gap-4">
+                                <h2 className="text-[14px] font-black uppercase tracking-[0.2em] text-indigo-500 flex items-center gap-4">
                                     <span className="flex-shrink-0">identité du collaborateur</span>
                                     <div className="h-px w-full bg-slate-100" />
                                 </h2>
@@ -142,7 +142,7 @@ export default function CreateEmployee({ managers = [], departments = [] }) {
 
                             {/* Section Header */}
                             <div className="col-span-full pt-4">
-                                <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500 flex items-center gap-4">
+                                <h2 className="text-[14px] font-black uppercase tracking-[0.2em] text-indigo-500 flex items-center gap-4">
                                     <span className="flex-shrink-0">affectation & contrat</span>
                                     <div className="h-px w-full bg-slate-100" />
                                 </h2>

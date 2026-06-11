@@ -112,14 +112,14 @@ export default function HRLayout({ children }) {
 
                     <NavItem
                         href={route('hr.employees.create')}
-                        text="nouvelle recrue"
+                        text="Nouvel employé"
                         icon={UserPlus}
                         active={component === 'HR/CreateEmployee'}
                     />
 
                     <NavItem
                         href={route('hr.employees')}
-                        text="liste employés"
+                        text="Liste employés"
                         icon={Users}
                         active={component === 'HR/EmployeesList'}
                     />
@@ -133,7 +133,7 @@ export default function HRLayout({ children }) {
 
                     <NavItem
                         href={route('hr.trainings')}
-                        text="centre de formation"
+                        text="Catalogue de formation"
                         icon={BookOpen}
                         active={component === 'HR/Trainings'}
                     />
@@ -147,13 +147,6 @@ export default function HRLayout({ children }) {
 
                 </nav>
 
-                {/* Sidebar Footer */}
-                <div className="p-6 border-t border-slate-50">
-                    <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100/50">
-                        <p className="text-[10px] font-black text-indigo-400 tracking-widest mb-1">système</p>
-                        <p className="text-[11px] font-bold text-indigo-900">version 2.4.0 — stable</p>
-                    </div>
-                </div>
             </aside>
 
             {/* Content */}

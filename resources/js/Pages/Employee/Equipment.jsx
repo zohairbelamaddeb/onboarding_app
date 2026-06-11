@@ -11,8 +11,10 @@ import {
     Info
 } from 'lucide-react';
 
-export default function Equipment({ equipment, professional_email }) {
-    
+export default function Equipment({ equipment, professional_email, itContact }) {
+    const itEmail = itContact?.email ?? 'it@company.com';
+    const itName  = itContact?.name  ?? 'Support IT';
+
     const infoBlocks = [
         {
             title: "Compte Professionnel",
@@ -105,10 +107,16 @@ export default function Equipment({ equipment, professional_email }) {
                             <p className="text-indigo-100 font-medium text-sm opacity-80">
                                 notre équipe technique est disponible pour vous aider à configurer vos outils ou résoudre vos problèmes matériels.
                             </p>
+                            <p className="mt-3 text-indigo-200 text-xs font-bold">
+                                Responsable : <span className="text-white">{itName}</span> &mdash; <span className="text-indigo-300">{itEmail}</span>
+                            </p>
                         </div>
-                        <button className="px-8 py-4 bg-white text-indigo-900 rounded-2xl font-black text-sm hover:bg-indigo-50 transition-all flex items-center gap-2 shadow-xl whitespace-nowrap">
+                        <a
+                            href={`mailto:${itEmail}?subject=Assistance matériel IT`}
+                            className="px-8 py-4 bg-white text-indigo-900 rounded-2xl font-black text-sm hover:bg-indigo-50 transition-all flex items-center gap-2 shadow-xl whitespace-nowrap"
+                        >
                             contacter le support <ArrowUpRight size={18} strokeWidth={3} />
-                        </button>
+                        </a>
                     </div>
                 </div>
 

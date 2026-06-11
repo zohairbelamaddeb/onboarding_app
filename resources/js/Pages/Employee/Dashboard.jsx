@@ -102,7 +102,7 @@ export default function Dashboard({ progress, completed, total, totalTrainings, 
                         icon={User}
                         label="Mon Profil"
                         desc="Gérez vos informations et documents personnels."
-                        href="#"
+                        href={route('profile.edit')}
                         color="text-indigo-600"
                         bgColor="bg-indigo-50"
                     />
